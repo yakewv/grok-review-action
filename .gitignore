@@ -1,0 +1,14 @@
+node_modules/
+coverage/
+*.log
+.env
+.env.*
+!.env.example
+.DS_Store
+*.tsbuildinfo
+.idea/
+.vscode/
+*.pem
+*.key
+*.p12
+*.pfx

@@ -1,0 +1,29 @@
+{
+  "name": "grok-review-action",
+  "version": "1.0.0",
+  "description": "GitHub Action that reviews pull requests with the xAI Grok API.",
+  "license": "MIT",
+  "author": "yakewv",
+  "private": true,
+  "engines": {
+    "node": ">=22"
+  },
+  "main": "dist/index.js",
+  "scripts": {
+    "build": "node build.mjs",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run"
+  },
+  "dependencies": {
+    "@actions/core": "^3.0.0",
+    "@actions/github": "^9.0.0",
+    "minimatch": "^11.0.10"
+  },
+  "devDependencies": {
+    "@types/node": "^22.15.0",
+    "esbuild": "^0.28.2",
+    "typescript": "^5.8.0",
+    "vitest": "^5.1.2",
+    "yaml": "^2.8.0"
+  }
+}

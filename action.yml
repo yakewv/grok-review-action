@@ -1,0 +1,103 @@
+name: Grok Review
+description: Review a pull request with the xAI Grok API and post the findings as a review or a comment.
+author: yakewv
+
+branding:
+  icon: git-pull-request
+  color: purple
+
+inputs:
+  github-token:
+    description: >-
+      Token used to read the pull request diff and post the review. Leave empty
+      to use the GITHUB_TOKEN environment variable. Pass ${{ github.token }} in
+      the workflow.
+    required: false
+    default: ''
+  model:
+    description: >-
+      xAI model ID sent to POST /v1/responses. The default grok-4.7 is the
+      current frontier model. List the IDs available to your key with
+      GET https://api.x.ai/v1/models.
+    required: false
+    default: grok-4.7
+  focus:
+    description: >-
+      What the review should concentrate on. One of all, security, bugs,
+      performance, style.
+    required: false
+    default: all
+  min-severity:
+    description: >-
+      Drop findings below this severity. One of info, suggestion, warning,
+      critical.
+    required: false
+    default: suggestion
+  ignore-paths:
+    description: >-
+      Newline- or comma-separated glob patterns for files that are not sent to
+      the model. Replacing this value replaces the whole default list. Paths
+      that look like credentials are always withheld.
+    required: false
+    default: |
+      **/*.lock
+      **/package-lock.json
+      **/pnpm-lock.yaml
+      **/yarn.lock
+      **/Cargo.lock
+      **/*.min.js
+      **/*.min.css
+      **/*.map
+      **/dist/**
+      **/build/**
+      **/vendor/**
+      **/node_modules/**
+  fail-on-critical:
+    description: >-
+      When true, fail the job if the review contains a critical finding. The
+      review is still posted. Default false, so the pull request check stays
+      green.
+    required: false
+    default: 'false'
+  delivery:
+    description: >-
+      review submits a pull request review (event COMMENT) and attaches inline
+      comments when the line is part of the diff. comment creates or updates
+      one pull request comment.
+    required: false
+    default: review
+  reasoning-effort:
+    description: >-
+      Value sent as reasoning.effort. grok-4.7 accepts low, medium, high, and
+      xhigh. Medium is the default for this action.
+    required: false
+    default: medium
+  api-base-url:
+    description: >-
+      HTTPS origin of the xAI API. The action calls POST /v1/responses on this
+      origin. Use https://api.x.ai unless your key is pinned to a regional host
+      such as https://us.api.x.ai.
+    required: false
+    default: https://api.x.ai
+  timeout-seconds:
+    description: Per-attempt timeout for the xAI request, from 30 to 300 seconds.
+    required: false
+    default: '180'
+
+outputs:
+  findings-count:
+    description: Number of findings at or above min-severity, including withheld-secret findings.
+  critical-count:
+    description: Number of critical findings.
+  summary:
+    description: One-line review summary returned by the model.
+  review-url:
+    description: HTML URL of the posted pull request review or comment.
+  delivery:
+    description: How the result was posted, either review or comment.
+  model:
+    description: Model ID used for the request.
+
+runs:
+  using: node24
+  main: dist/index.js

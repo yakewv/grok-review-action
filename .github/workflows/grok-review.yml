@@ -1,0 +1,50 @@
+name: Grok review
+
+on:
+  pull_request:
+    types: [opened, synchronize, reopened]
+
+permissions:
+  contents: read
+  pull-requests: write
+
+concurrency:
+  group: grok-review-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+
+jobs:
+  review:
+    name: Review pull request
+    # Fork pull requests cannot receive repository secrets. Same-repo pull
+    # requests still run, and the next step skips when XAI_API_KEY is absent.
+    if: github.event.pull_request.head.repo.full_name == github.repository
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v6
+
+      - name: Check for XAI_API_KEY
+        id: key
+        env:
+          XAI_API_KEY: ${{ secrets.XAI_API_KEY }}
+        run: |
+          if [ -n "$XAI_API_KEY" ]; then
+            echo "enabled=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "enabled=false" >> "$GITHUB_OUTPUT"
+            echo "XAI_API_KEY is not configured. Skipping Grok review."
+          fi
+
+      - name: Review with Grok
+        if: steps.key.outputs.enabled == 'true'
+        uses: ./
+        env:
+          XAI_API_KEY: ${{ secrets.XAI_API_KEY }}
+        with:
+          github-token: ${{ github.token }}
+          model: grok-4.7
+          focus: all
+          min-severity: suggestion
+          fail-on-critical: false
+          delivery: review
+          reasoning-effort: medium
